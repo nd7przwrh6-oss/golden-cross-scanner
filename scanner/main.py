@@ -110,17 +110,48 @@ def scan() -> tuple[pd.DataFrame, dict, list[str]]:
     return (pd.DataFrame(rows) if rows else pd.DataFrame(columns=cols)), stats, warnings
 
 
+def _smtp_send(msg: EmailMessage, sender: str, password: str) -> None:
+    """Send through Gmail, trying the SSL port first and STARTTLS on 587 if Google drops the connection."""
+    errors = []
+    for port in (465, 587):
+        try:
+            if port == 465:
+                s = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60)
+            else:
+                s = smtplib.SMTP("smtp.gmail.com", 587, timeout=60)
+                s.ehlo()
+                s.starttls()
+            with s:
+                s.ehlo()
+                s.login(sender, password)
+                s.send_message(msg)
+            return
+        except smtplib.SMTPAuthenticationError as e:
+            raise SystemExit(f"Gmail rejected the sign-in for {sender} ({e.smtp_code}). The app password is wrong "
+                             "or was made in a different Google account. Make a new one and update the "
+                             "GMAIL_APP_PASSWORD secret.") from e
+        except (smtplib.SMTPException, OSError) as e:
+            log.warning("port %d failed: %r", port, e)
+            errors.append(f"port {port}: {e!r}")
+    raise SystemExit("Could not send through Gmail. " + "; ".join(errors))
+
+
 def send(subject: str, body: str, csv_bytes: bytes) -> None:
-    sender = os.environ["GMAIL_ADDRESS"]
-    to = [a.strip() for a in os.environ.get("EMAIL_TO", sender).split(",") if a.strip()]
+    sender = os.environ["GMAIL_ADDRESS"].strip()
+    # App passwords are shown with spaces; strip those and any stray line breaks from pasting.
+    password = "".join(os.environ["GMAIL_APP_PASSWORD"].split())
+    log.info("sending as %s (password: %d characters, expected 16)", sender, len(password))
+    if not sender.endswith("@gmail.com") or " " in sender:
+        log.warning("GMAIL_ADDRESS doesn't look like a Gmail address: %r", sender)
+    if len(password) != 16 or not password.isascii():
+        log.warning("GMAIL_APP_PASSWORD should be the 16 letters Google shows; this one is %d characters", len(password))
+    to = [a.strip() for a in os.environ.get("EMAIL_TO", "").split(",") if a.strip()] or [sender]
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, sender, ", ".join(to)
     msg.set_content("This report is HTML; open it in an email client that shows HTML.")
     msg.add_alternative(body, subtype="html")
     msg.add_attachment(csv_bytes, maintype="text", subtype="csv", filename="golden_crosses.csv")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
-        s.login(sender, os.environ["GMAIL_APP_PASSWORD"])
-        s.send_message(msg)
+    _smtp_send(msg, sender, password)
     log.info("emailed %s", ", ".join(to))
 
 
