@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import config, data, report, signals, universe
+from . import config, dashboard, data, report, signals, universe
 
 log = logging.getLogger("scanner")
 ET = ZoneInfo("America/New_York")
@@ -62,7 +62,7 @@ def is_trading_day(now_et: datetime) -> bool:
         return now_et.weekday() < 5
 
 
-def scan() -> tuple[pd.DataFrame, dict, list[str]]:
+def scan() -> tuple[pd.DataFrame, dict, list[str], dict]:
     members, warnings = universe.load()
     for t, name in config.WATCHLIST.items():
         members.setdefault(t, {"name": name, "indexes": []})
@@ -107,7 +107,7 @@ def scan() -> tuple[pd.DataFrame, dict, list[str]]:
         warnings.append(f"Yahoo returned no usable data for {no_data:,} of {len(tickers):,} tickers; results may be incomplete.")
     stats = {"scanned": len(tickers), "filtered": filtered, "no_data": no_data}
     cols = ["ticker", "name_", "indexes", "is_watchlist", "status", "days_since_cross", "est_days_to_cross", "avg_volume"]
-    return (pd.DataFrame(rows) if rows else pd.DataFrame(columns=cols)), stats, warnings
+    return (pd.DataFrame(rows) if rows else pd.DataFrame(columns=cols)), stats, warnings, prices
 
 
 def _smtp_send(msg: EmailMessage, sender: str, password: str) -> None:
@@ -168,9 +168,19 @@ def main() -> int:
         log.info("%s is not a trading day; nothing to do", now.date())
         return 0
 
-    results, stats, warnings = scan()
-    subject, body, csv_bytes = report.build(results, slot, now.strftime("%a %b %d, %Y %I:%M %p ET"), stats, warnings)
+    results, stats, warnings, prices = scan()
+    run_time = now.strftime("%a %b %d, %Y %I:%M %p ET")
+    subject, body, csv_bytes = report.build(results, slot, run_time, stats, warnings)
     log.info(subject)
+
+    if os.environ.get("DASHBOARD", "1") == "1":
+        try:
+            dashboard.build(results, prices, stats, warnings, slot, run_time)
+        except Exception:  # noqa: BLE001 - the email matters more than the dashboard
+            log.exception("dashboard build failed; sending the email anyway")
+        if os.environ.get("DASHBOARD_URL"):
+            body = body.replace("</body>", f'<p class="note"><a href="{os.environ["DASHBOARD_URL"]}">Open the '
+                                "dashboard</a> for charts, news and the tracker.</p></body>")
 
     if os.environ.get("DRY_RUN") == "1" or not os.environ.get("GMAIL_APP_PASSWORD"):
         out = Path("out")
