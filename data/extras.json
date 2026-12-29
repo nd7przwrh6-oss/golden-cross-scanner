@@ -1,0 +1,411 @@
+{
+"ABG": {
+"earnings": "2027-02-02",
+"sector": "Consumer Cyclical"
+},
+"ACM": {
+"earnings": "2027-02-08",
+"sector": "Industrials"
+},
+"AEP": {
+"earnings": "2027-02-25",
+"sector": "Utilities"
+},
+"ALGT": {
+"earnings": "2027-02-03",
+"sector": "Industrials"
+},
+"ALH": {
+"earnings": "2027-03-11",
+"sector": "Consumer Cyclical"
+},
+"ALSN": {
+"earnings": "2027-02-22",
+"sector": "Consumer Cyclical"
+},
+"ALTG": {
+"earnings": "2027-02-25",
+"sector": "Industrials"
+},
+"AMTM": {
+"earnings": "2027-02-02",
+"sector": "Industrials"
+},
+"ANTX": {
+"sector": "Healthcare"
+},
+"AON": {
+"earnings": "2027-01-29",
+"sector": "Financial Services"
+},
+"ARLO": {
+"earnings": "2027-02-25",
+"sector": "Industrials"
+},
+"ATMU": {
+"earnings": "2027-02-12",
+"sector": "Consumer Cyclical"
+},
+"ATNI": {
+"earnings": "2027-03-10",
+"sector": "Communication Services"
+},
+"AURA": {
+"earnings": "2027-03-29",
+"sector": "Healthcare"
+},
+"AVRX": {
+"sector": "Healthcare"
+},
+"AZO": {
+"earnings": "2027-03-02",
+"sector": "Consumer Cyclical"
+},
+"BDN": {
+"earnings": "2027-02-03",
+"sector": "Real Estate"
+},
+"BRX": {
+"earnings": "2027-02-03",
+"sector": "Real Estate"
+},
+"CAG": {
+"earnings": "2027-01-06",
+"sector": "Consumer Defensive"
+},
+"CARG": {
+"earnings": "2027-02-18",
+"sector": "Communication Services"
+},
+"CBIO": {
+"sector": "Healthcare"
+},
+"CELH": {
+"earnings": "2027-02-25",
+"sector": "Consumer Defensive"
+},
+"CHWY": {
+"earnings": "2027-03-24",
+"sector": "Consumer Cyclical"
+},
+"CMCSA": {
+"earnings": "2027-01-28",
+"sector": "Communication Services"
+},
+"CNX": {
+"earnings": "2027-01-28",
+"sector": "Energy"
+},
+"CPRT": {
+"earnings": "2027-02-18",
+"sector": "Industrials"
+},
+"CSBR": {
+"earnings": "2027-03-11",
+"sector": "Healthcare"
+},
+"CURB": {
+"earnings": "2027-02-08",
+"sector": "Real Estate"
+},
+"CWK": {
+"earnings": "2027-02-18",
+"sector": "Real Estate"
+},
+"DMRA": {
+"earnings": "2027-03-18",
+"sector": "Healthcare"
+},
+"DOO": {
+"earnings": "2027-03-25",
+"sector": "Consumer Cyclical"
+},
+"EMA": {
+"earnings": "2027-02-24",
+"sector": "Utilities"
+},
+"EMA.TO": {
+"earnings": "2027-02-24",
+"sector": "Utilities"
+},
+"ES": {
+"earnings": "2027-02-11",
+"sector": "Utilities"
+},
+"ESS": {
+"earnings": "2027-02-03",
+"sector": "Real Estate"
+},
+"EXC": {
+"earnings": "2027-02-11",
+"sector": "Utilities"
+},
+"FDX": {
+"earnings": "2027-02-02",
+"sector": "Industrials"
+},
+"FLNT": {
+"earnings": "2027-03-09",
+"sector": "Communication Services"
+},
+"FSS": {
+"earnings": "2027-02-24",
+"sector": "Industrials"
+},
+"FSSL": {
+"sector": "Financial Services"
+},
+"GE": {
+"earnings": "2027-01-21",
+"sector": "Industrials"
+},
+"GPGI": {
+"earnings": "2027-03-11",
+"sector": "Industrials"
+},
+"GPK": {
+"earnings": "2027-02-09",
+"sector": "Consumer Cyclical"
+},
+"H.TO": {
+"earnings": "2027-02-12",
+"sector": "Utilities"
+},
+"HON": {
+"earnings": "2027-01-28",
+"sector": "Industrials"
+},
+"HR": {
+"earnings": "2027-02-11",
+"sector": "Real Estate"
+},
+"IDA": {
+"earnings": "2027-02-18",
+"sector": "Utilities"
+},
+"IIIV": {
+"earnings": "2027-02-04",
+"sector": "Technology"
+},
+"IMVT": {
+"earnings": "2027-02-05",
+"sector": "Healthcare"
+},
+"INGN": {
+"earnings": "2027-02-23",
+"sector": "Healthcare"
+},
+"INNV": {
+"earnings": "2027-02-02",
+"sector": "Healthcare"
+},
+"IRD": {
+"earnings": "2027-03-04",
+"sector": "Healthcare"
+},
+"JACK": {
+"earnings": "2027-02-17",
+"sector": "Consumer Cyclical"
+},
+"LNT": {
+"earnings": "2027-02-18",
+"sector": "Utilities"
+},
+"LSCC": {
+"earnings": "2027-02-08",
+"sector": "Technology"
+},
+"MAAS": {
+"sector": "Technology"
+},
+"MCD": {
+"earnings": "2027-02-11",
+"sector": "Consumer Cyclical"
+},
+"MDLN": {
+"earnings": "2027-02-24",
+"sector": "Healthcare"
+},
+"MGEE": {
+"earnings": "2027-02-23",
+"sector": "Utilities"
+},
+"MIRM": {
+"earnings": "2027-02-24",
+"sector": "Healthcare"
+},
+"NGG": {
+"earnings": "2027-05-13",
+"sector": "Utilities"
+},
+"NOC": {
+"earnings": "2027-01-26",
+"sector": "Industrials"
+},
+"NWAX": {
+"sector": "Financial Services"
+},
+"NWN": {
+"earnings": "2027-02-25",
+"sector": "Utilities"
+},
+"OKYO": {
+"sector": "Healthcare"
+},
+"OVID": {
+"earnings": "2027-03-17",
+"sector": "Healthcare"
+},
+"PAC": {
+"earnings": "2027-02-22",
+"sector": "Industrials"
+},
+"PECO": {
+"earnings": "2027-02-04",
+"sector": "Real Estate"
+},
+"PEN": {
+"earnings": "2027-02-24",
+"sector": "Healthcare"
+},
+"PENN": {
+"earnings": "2027-02-25",
+"sector": "Consumer Cyclical"
+},
+"PLBL": {
+"sector": "Consumer Cyclical"
+},
+"PLNT": {
+"earnings": "2027-02-23",
+"sector": "Consumer Cyclical"
+},
+"PRAX": {
+"earnings": "2027-02-18",
+"sector": "Healthcare"
+},
+"PRMB": {
+"earnings": "2027-02-25",
+"sector": "Consumer Defensive"
+},
+"RCI": {
+"earnings": "2027-01-28",
+"sector": "Communication Services"
+},
+"RCI-B.TO": {
+"earnings": "2027-01-28",
+"sector": "Communication Services"
+},
+"REED": {
+"sector": "Consumer Defensive"
+},
+"RKT": {
+"earnings": "2027-02-22",
+"sector": "Financial Services"
+},
+"RPM": {
+"earnings": "2027-01-05",
+"sector": "Basic Materials"
+},
+"RWAY": {
+"earnings": "2027-03-11",
+"sector": "Financial Services"
+},
+"SHAK": {
+"earnings": "2027-02-25",
+"sector": "Consumer Cyclical"
+},
+"SITE": {
+"earnings": "2027-02-10",
+"sector": "Industrials"
+},
+"SLGN": {
+"earnings": "2027-02-03",
+"sector": "Consumer Cyclical"
+},
+"SSP": {
+"earnings": "2027-02-24",
+"sector": "Communication Services"
+},
+"STAA": {
+"earnings": "2027-03-02",
+"sector": "Healthcare"
+},
+"STOK": {
+"earnings": "2027-03-15",
+"sector": "Healthcare"
+},
+"TCX": {
+"earnings": "2027-02-11",
+"sector": "Technology"
+},
+"TDG": {
+"earnings": "2027-02-02",
+"sector": "Industrials"
+},
+"THQ": {
+"sector": "Financial Services"
+},
+"TIPT": {
+"earnings": "2027-03-05",
+"sector": "Financial Services"
+},
+"TMDX": {
+"earnings": "2027-03-01",
+"sector": "Healthcare"
+},
+"TNGX": {
+"earnings": "2027-03-04",
+"sector": "Healthcare"
+},
+"TOL": {
+"earnings": "2027-02-16",
+"sector": "Consumer Cyclical"
+},
+"TRP": {
+"earnings": "2027-02-12",
+"sector": "Energy"
+},
+"TRVG": {
+"earnings": "2027-02-02",
+"sector": "Communication Services"
+},
+"TSAT": {
+"earnings": "2027-03-16",
+"sector": "Technology"
+},
+"UDR": {
+"earnings": "2027-02-10",
+"sector": "Real Estate"
+},
+"VLRS": {
+"earnings": "2027-02-23",
+"sector": "Industrials"
+},
+"VMRK": {
+"earnings": "2027-02-11",
+"sector": "Real Estate"
+},
+"VTR": {
+"earnings": "2027-02-03",
+"sector": "Real Estate"
+},
+"VZ": {
+"earnings": "2027-01-28",
+"sector": "Communication Services"
+},
+"WH": {
+"earnings": "2027-02-17",
+"sector": "Consumer Cyclical"
+},
+"WPM": {
+"earnings": "2027-03-11",
+"sector": "Basic Materials"
+},
+"WSP.TO": {
+"earnings": "2027-02-24",
+"sector": "Industrials"
+},
+"XLRE": {
+"sector": "Real Estate"
+}
+}
