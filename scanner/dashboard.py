@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 HISTORY = ROOT / "data" / "history.json"
+EXTRAS_CACHE = ROOT / "data" / "extras.json"  # last good sector/earnings per ticker, in case Yahoo rate-limits
 CHART_DAYS = 260  # about a year of trading days
 
 
@@ -35,6 +36,10 @@ def _num(x, nd=2):
     except (TypeError, ValueError):
         return None
     return None if math.isnan(x) or math.isinf(x) else round(x, nd)
+
+
+def _str(x):
+    return None if x is None or (isinstance(x, float) and math.isnan(x)) or x == "" else str(x)
 
 
 def _add_business_days(d: str, n: float) -> str | None:
@@ -134,7 +139,7 @@ def hit_rate(prices: dict[str, pd.DataFrame], tickers: list[str]) -> dict:
         evs = approach_events(df["Close"])
         n = len(df["Close"].dropna()) - config.SLOW_MA + 1
         for start, d in evs:
-            if n - start < 20:  # too recent to judge
+            if n - start < 20 or n - start > 260:  # too recent to judge, or older than a year
                 continue
             total += 1
             if d is not None:
@@ -160,11 +165,11 @@ def update_history(results: pd.DataFrame, prices: dict[str, pd.DataFrame], run_d
     flagged = results[results.status.isin(["crossed", "approaching"])]
     for _, r in flagged.iterrows():
         h = hist.setdefault(r.ticker, {"ticker": r.ticker, "first_flagged": run_date})
-        h.update(name=r.name_, indexes=r.indexes, last_seen=run_date, last_status=r.status)
+        h.update(name=_str(r.name_), indexes=_str(r.indexes), last_seen=run_date, last_status=r.status)
         if r.status == "approaching" and not h.get("first_approaching"):
             h["first_approaching"] = run_date
         if r.status == "crossed":
-            h["crossed_on"] = r.cross_date
+            h["crossed_on"] = _str(r.cross_date)
             df = prices.get(r.ticker)
             if df is not None:
                 close = df["Close"].dropna()
@@ -195,7 +200,7 @@ def update_history(results: pd.DataFrame, prices: dict[str, pd.DataFrame], run_d
         if h.get("first_approaching") and h.get("crossed_on") and h["crossed_on"] >= h["first_approaching"]:
             h["days_to_cross"] = int(np.busday_count(h["first_approaching"], h["crossed_on"]))
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY.write_text(json.dumps(hist, indent=0, sort_keys=True))
+    HISTORY.write_text(json.dumps(hist, indent=0, sort_keys=True, allow_nan=False, default=str))
     return hist
 
 
@@ -207,8 +212,19 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     run_date = max(results["date"]) if len(results) else date.today().isoformat()
 
     log.info("dashboard: fetching news/earnings/sector for %d tickers", len(flagged))
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         extras = dict(zip(flagged.ticker, ex.map(_extras, flagged.ticker)))
+    cache = json.loads(EXTRAS_CACHE.read_text()) if EXTRAS_CACHE.exists() else {}
+    today = date.today().isoformat()
+    for t, e in extras.items():
+        old = cache.get(t, {})
+        for k in ("sector", "earnings"):
+            if e.get(k):
+                old[k] = e[k]
+            elif old.get(k) and not (k == "earnings" and old[k] < today):
+                e[k] = old[k]
+        cache[t] = old
+    EXTRAS_CACHE.write_text(json.dumps(cache, sort_keys=True, indent=0))
 
     rows = []
     for _, r in flagged.iterrows():
@@ -226,7 +242,7 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
                 "f": [_num(v) for v in f.loc[tail]],
                 "s": [_num(v) for v in s.loc[tail]],
             }
-            if r.status == "crossed" and r.cross_date:
+            if r.status == "crossed" and _str(r.cross_date):
                 at = close.loc[close.index >= pd.Timestamp(r.cross_date)]
                 if len(at):
                     perf = _num((close.iloc[-1] / at.iloc[0] - 1) * 100)
@@ -237,10 +253,10 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
             "status": r.status, "price": _num(r.price), "fast_ma": _num(r.fast_ma), "slow_ma": _num(r.slow_ma),
             "gap_pct": _num(r.gap_pct, 3), "gap_change_pct": _num(r.gap_change_pct, 3),
             "avg_volume": _num(r.avg_volume, 0), "date": r.date,
-            "cross_date": r.cross_date or None,
+            "cross_date": _str(r.cross_date),
             "days_since_cross": None if pd.isna(r.days_since_cross) else int(r.days_since_cross),
             "est_days_to_cross": _num(r.est_days_to_cross, 1),
-            "expected_cross_date": _add_business_days(r.date, r.est_days_to_cross) if r.status == "approaching" else None,
+            "expected_cross_date": _add_business_days(run_date, r.est_days_to_cross) if r.status == "approaching" else None,
             "perf_since_cross_pct": perf,
             "sector": ex.get("sector"), "earnings": earn,
             "earnings_soon": bool(earn and earn <= (date.today() + timedelta(days=14)).isoformat()),
@@ -261,6 +277,6 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     }
     DOCS.mkdir(exist_ok=True)
     out = DOCS / "data.json"
-    out.write_text(json.dumps(payload, separators=(",", ":")))
+    out.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False, default=str))
     log.info("dashboard: wrote %s (%d KB)", out, out.stat().st_size // 1024)
     return out

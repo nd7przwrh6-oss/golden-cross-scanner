@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Cross Dashboard</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface-0:#f6f7f9; --surface-1:#ffffff; --border:#e3e6ea; --grid:#eceef1;
+  --text-primary:#191919; --text-secondary:#666666; --link:#1f6fd1;
+  --series-price:#8a8f98; --series-1:#257de0; --series-2:#f47230;
+  --good:#067647; --good-bg:#dcfae6; --warn:#93370d; --warn-bg:#fef0c7; --bad:#b42318; --bad-bg:#fee4e2;
+  --accent-bg:#eef4fd;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --surface-0:#111214; --surface-1:#191919; --border:#2c2e33; --grid:#25272b;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --link:#6aa8f5;
+    --series-price:#8b9099; --series-1:#338ced; --series-2:#e76624;
+    --good:#4ade80; --good-bg:#12321f; --warn:#fbbf24; --warn-bg:#3a2a07; --bad:#f87171; --bad-bg:#3b1414;
+    --accent-bg:#17233a;
+  }
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--surface-0);color:var(--text-primary)}
+.viz-root{min-height:100vh;background:var(--surface-0)}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header{padding:20px 24px 8px;max-width:1280px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px} .sub{color:var(--text-secondary);font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:0 24px 40px}
+.warn-box{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .k{color:var(--text-secondary);font-size:12px} .tile .v{font-size:26px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .n{color:var(--text-secondary);font-size:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:8px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;color:var(--text-secondary);cursor:pointer}
+.tab[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--series-1);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
+.filters input,.filters select{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
+.filters input[type=search]{min-width:200px} .filters label{color:var(--text-secondary);font-size:13px;display:flex;gap:6px;align-items:center}
+.count{color:var(--text-secondary);font-size:13px;margin-left:auto}
+.table-wrap{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--surface-1);text-align:left;font-weight:600;color:var(--text-secondary);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+th.sorted{color:var(--text-primary)} th .arr{font-size:10px;margin-left:3px}
+td{padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--accent-bg)} tbody tr.sel{background:var(--accent-bg)}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600}
+.t-good{background:var(--good-bg);color:var(--good)} .t-warn{background:var(--warn-bg);color:var(--warn)} .t-bad{background:var(--bad-bg);color:var(--bad)}
+.t-muted{background:var(--grid);color:var(--text-secondary)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:24px;text-align:center;color:var(--text-secondary)}
+#detail{margin-top:16px}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.panel h2{margin:0;font-size:18px} .panel .meta{color:var(--text-secondary);font-size:13px;margin:2px 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 12px}
+.fact .k{color:var(--text-secondary);font-size:12px} .fact .v{font-weight:600;font-variant-numeric:tabular-nums}
+.chart-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;border-radius:1px}
+.range{margin-left:auto;display:flex;gap:4px}
+.range button,.small-btn{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
+.range button[aria-pressed=true]{color:var(--text-primary);border-color:var(--series-1)}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip b{font-weight:600}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:14px}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.news{list-style:none;margin:0;padding:0} .news li{padding:7px 0;border-bottom:1px solid var(--grid)} .news .src{color:var(--text-secondary);font-size:12px}
+h3{font-size:14px;margin:0 0 6px}
+.note{color:var(--text-secondary);font-size:12px;margin-top:10px}
+.data-table{max-height:240px;overflow:auto;margin-top:8px;border:1px solid var(--border);border-radius:6px}
+.hr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>Golden Cross Dashboard</h1>
+  <div class="sub" id="updated">Loading…</div>
+</header>
+<main>
+  <div id="warnings"></div>
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="approaching" aria-selected="true">Approaching a cross</button>
+    <button class="tab" role="tab" data-tab="crossed" aria-selected="false">Recently crossed</button>
+    <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
+    <button class="tab" role="tab" data-tab="stats" aria-selected="false">Hit rate</button>
+  </div>
+
+  <div class="filters" id="filters">
+    <input type="search" id="q" placeholder="Search ticker or name" aria-label="Search">
+    <select id="idx" aria-label="Index"><option value="">All indexes</option></select>
+    <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
+    <label>Min price <input type="number" id="minp" min="0" step="1" style="width:80px"></label>
+    <label>Min avg volume <select id="minv"><option value="0">Any</option><option value="250000">250K</option><option value="1000000">1M</option><option value="5000000">5M</option></select></label>
+    <label><input type="checkbox" id="earn"> Earnings within 2 weeks</label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="table-wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  <section id="stats" hidden></section>
+  <section id="detail"></section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtPct = (v, d = 2, sign = true) => v == null ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d) + "%";
+const fmtNum = v => v == null ? "–" : v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmtVol = v => v == null ? "–" : v >= 1e9 ? (v/1e9).toFixed(1)+"B" : v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? (v/1e3).toFixed(0)+"K" : String(v);
+const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"}) : "–";
+const isUS = t => !t.startsWith("^") && !t.includes(".");
+const links = t => `<a href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}" target="_blank" rel="noopener">Yahoo</a>` +
+  (isUS(t) ? ` · <a href="https://finviz.com/quote.ashx?t=${encodeURIComponent(t)}" target="_blank" rel="noopener">FinViz</a>` : "");
+
+let D, tab = "approaching", sort = {}, selected = null, range = 130;
+
+const COLS = {
+  approaching: [
+    ["ticker", "Ticker"], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
+    ["gap_pct", "Gap now", "num", r => fmtPct(r.gap_pct)],
+    ["gap_change_pct", "Closed in 5d", "num", r => fmtPct(r.gap_change_pct)],
+    ["est_days_to_cross", "Expected cross", "", r => r.expected_cross_date ? `${fmtDate(r.expected_cross_date)} <span class="tag ${r.est_days_to_cross <= 3 ? "t-warn" : "t-muted"}">~${Math.max(1, Math.ceil(r.est_days_to_cross))}d</span>` : "–"],
+    ["earnings", "Earnings", "", earnCell], ["price", "Price", "num", r => fmtNum(r.price)],
+    ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
+  ],
+  crossed: [
+    ["ticker", "Ticker"], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
+    ["cross_date", "Cross date", "", r => fmtDate(r.cross_date)],
+    ["days_since_cross", "When", "", r => r.days_since_cross === 0 ? '<span class="tag t-good">today</span>' : `${r.days_since_cross}d ago`],
+    ["perf_since_cross_pct", "Since cross", "num", r => `<span class="${r.perf_since_cross_pct > 0 ? "pos" : r.perf_since_cross_pct < 0 ? "neg" : ""}">${fmtPct(r.perf_since_cross_pct)}</span>`],
+    ["gap_pct", "50 vs 200", "num", r => fmtPct(r.gap_pct)],
+    ["earnings", "Earnings", "", earnCell], ["price", "Price", "num", r => fmtNum(r.price)],
+    ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
+  ],
+  tracker: [
+    ["ticker", "Ticker"], ["name", "Name"], ["first_flagged", "First flagged", "", r => fmtDate(r.first_flagged)],
+    ["crossed_on", "Crossed on", "", r => fmtDate(r.crossed_on)],
+    ["days_to_cross", "Days to cross", "num", r => r.days_to_cross ?? "–"],
+    ["state", "Now", "", r => stateTag(r.state)],
+    ["perf_since_cross_pct", "Since cross", "num", r => `<span class="${r.perf_since_cross_pct > 0 ? "pos" : r.perf_since_cross_pct < 0 ? "neg" : ""}">${fmtPct(r.perf_since_cross_pct)}</span>`],
+    ["gap_pct", "50 vs 200 now", "num", r => fmtPct(r.gap_pct)],
+    ["price", "Price", "num", r => fmtNum(r.price)], ["last_seen", "Last on list", "", r => fmtDate(r.last_seen)],
+  ],
+};
+function earnCell(r) {
+  if (!r.earnings) return "–";
+  return r.earnings_soon ? `<span class="tag t-warn" title="Earnings within 2 weeks">⚠ ${fmtDate(r.earnings)}</span>` : fmtDate(r.earnings);
+}
+function stateTag(s) {
+  const m = {"approaching": "t-warn", "crossed": "t-good", "still above": "t-good", "crossed back below": "t-bad", "faded": "t-muted", "crossed (after leaving the list)": "t-good"};
+  return s ? `<span class="tag ${m[s] || "t-muted"}">${esc(s)}</span>` : "–";
+}
+
+function rowsFor(t) {
+  if (t === "tracker") {
+    const byT = Object.fromEntries(D.rows.map(r => [r.ticker, r]));
+    return D.tracker.map(h => ({...h, sector: byT[h.ticker]?.sector, earnings: byT[h.ticker]?.earnings, earnings_soon: byT[h.ticker]?.earnings_soon}));
+  }
+  return D.rows.filter(r => r.status === t);
+}
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase(), idx = $("#idx").value, sec = $("#sector").value;
+  const minp = parseFloat($("#minp").value) || 0, minv = +$("#minv").value, earn = $("#earn").checked;
+  return rowsFor(tab).filter(r =>
+    (!q || r.ticker.toLowerCase().includes(q) || (r.name || "").toLowerCase().includes(q)) &&
+    (!idx || (r.indexes || "").split(", ").includes(idx)) &&
+    (!sec || r.sector === sec) && (r.price ?? 0) >= minp &&
+    (tab === "tracker" || (r.avg_volume ?? 0) >= minv) && (!earn || r.earnings_soon));
+}
+function sorted(rows) {
+  const s = sort[tab] || {approaching: {k: "est_days_to_cross", dir: 1}, crossed: {k: "days_since_cross", dir: 1}, tracker: {k: "last_seen", dir: -1}}[tab];
+  return rows.slice().sort((a, b) => {
+    let x = a[s.k], y = b[s.k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * s.dir;
+  });
+}
+
+function renderTable() {
+  const isStats = tab === "stats";
+  $(".table-wrap").hidden = isStats; $("#filters").hidden = isStats; $("#stats").hidden = !isStats;
+  if (isStats) { renderStats(); return; }
+  const cols = COLS[tab], s = sort[tab];
+  $("#tbl thead").innerHTML = "<tr>" + cols.map(([k, label, cls]) =>
+    `<th class="${cls || ""} ${s && s.k === k ? "sorted" : ""}" data-k="${k}" scope="col">${label}${s && s.k === k ? `<span class="arr">${s.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("") + "</tr>";
+  const rows = sorted(filtered());
+  $("#count").textContent = `${rows.length} shown`;
+  $("#tbl tbody").innerHTML = rows.length ? rows.map(r => `<tr data-t="${esc(r.ticker)}" class="${r.ticker === selected ? "sel" : ""}">` + cols.map(([k, , cls, f]) =>
+    `<td class="${cls || ""} ${k === "name" ? "name" : ""}">${f ? f(r) : k === "ticker" ? `<b>${esc(r.ticker)}</b>${r.is_index ? ' <span class="tag t-muted">ETF/Index</span>' : ""}` : esc(r[k] ?? "–")}</td>`).join("") + "</tr>").join("")
+    : `<tr><td class="empty" colspan="${cols.length}">${tab === "tracker" ? "The tracker fills in as scans run: every stock the scanner flags is logged here." : "Nothing matches these filters."}</td></tr>`;
+}
+
+function renderStats() {
+  const h = D.hit_rate || {};
+  const tr = D.tracker || [];
+  const crossedFromApproach = tr.filter(t => t.first_approaching && t.crossed_on && t.crossed_on >= t.first_approaching);
+  const judged = tr.filter(t => t.first_approaching);
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>How often does "approaching" turn into a cross?</h2>
+    <div class="meta">Measured on the past year of prices for every stock scanned, using the same rule as the email: 50-day within ${D.settings.approach_pct}% below the 200-day and closing in. A signal counts as failed if the gap widens to over ${D.settings.approach_pct * 2}% before crossing.</div>
+    ${h.signals ? `<div class="hr-grid">
+      <div class="tile"><div class="k">Signals in the past year</div><div class="v">${h.signals.toLocaleString()}</div></div>
+      <div class="tile"><div class="k">Crossed eventually</div><div class="v">${h.crossed_pct}%</div></div>
+      <div class="tile"><div class="k">Crossed within 10 trading days</div><div class="v">${h.within_10_pct}%</div></div>
+      <div class="tile"><div class="k">Crossed within 20 trading days</div><div class="v">${h.within_20_pct}%</div></div>
+      <div class="tile"><div class="k">Median days to cross</div><div class="v">${h.median_days ?? "–"}</div></div>
+    </div>` : '<p class="empty">Not enough history yet.</p>'}
+    <h3 style="margin-top:14px">From this scanner's own tracker</h3>
+    <p class="sub">${judged.length ? `${crossedFromApproach.length} of ${judged.length} stocks flagged as approaching have crossed so far.` : "The tracker started recently; this fills in over the coming weeks."}</p>
+    <p class="note">Past behaviour of a moving-average signal says nothing certain about future prices. Not investment advice.</p>
+  </div>`;
+}
+
+function renderTiles() {
+  const a = D.rows.filter(r => r.status === "approaching"), c = D.rows.filter(r => r.status === "crossed");
+  const today = c.filter(r => r.days_since_cross === 0).length, soon = a.filter(r => r.est_days_to_cross <= 3).length;
+  const h = D.hit_rate || {};
+  $("#tiles").innerHTML = [
+    ["Approaching a cross", a.length, `${soon} expected within 3 days`],
+    ["Crossed in last " + D.settings.recent_days + " days", c.length, `${today} today`],
+    ["Earnings within 2 weeks", D.rows.filter(r => r.earnings_soon).length, "on these lists"],
+    ["Approach → cross rate", h.signals ? h.within_20_pct + "%" : "–", h.signals ? "within 20 trading days, past year" : ""],
+    ["Tracked so far", (D.tracker || []).length, "stocks ever flagged"],
+  ].map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+}
+
+function renderDetail(t) {
+  selected = t;
+  const r = D.rows.find(x => x.ticker === t), h = (D.tracker || []).find(x => x.ticker === t);
+  document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === t));
+  if (!r) {
+    $("#detail").innerHTML = `<div class="panel"><h2>${esc(t)} <span class="sub">${esc(h?.name || "")}</span></h2>
+      <div class="meta">No longer on the scanner's lists, so there's no chart or news for it this run. ${links(t)}</div>
+      <div class="facts">${fact("Now", stateTag(h?.state))}${fact("Crossed on", fmtDate(h?.crossed_on))}${fact("Since cross", fmtPct(h?.perf_since_cross_pct))}${fact("50 vs 200 now", fmtPct(h?.gap_pct))}</div></div>`;
+    return;
+  }
+  const isA = r.status === "approaching";
+  $("#detail").innerHTML = `<div class="panel">
+    <h2>${esc(r.ticker)} <span class="sub">${esc(r.name)}</span></h2>
+    <div class="meta">${esc(r.indexes)}${r.sector ? " · " + esc(r.sector) : ""} · ${links(r.ticker)}</div>
+    <div class="facts">
+      ${fact("Status", isA ? '<span class="tag t-warn">Approaching</span>' : '<span class="tag t-good">Crossed</span>')}
+      ${isA ? fact("Expected cross", r.expected_cross_date ? `${fmtDate(r.expected_cross_date)} (~${Math.max(1, Math.ceil(r.est_days_to_cross))} trading day${Math.ceil(r.est_days_to_cross) > 1 ? "s" : ""})` : "–")
+            : fact("Crossed on", `${fmtDate(r.cross_date)} (${r.days_since_cross === 0 ? "today" : r.days_since_cross + "d ago"})`)}
+      ${isA ? fact("Gap now", fmtPct(r.gap_pct)) : fact("Since cross", `<span class="${r.perf_since_cross_pct > 0 ? "pos" : r.perf_since_cross_pct < 0 ? "neg" : ""}">${fmtPct(r.perf_since_cross_pct)}</span>`)}
+      ${fact("Price", fmtNum(r.price))}${fact(D.settings.fast + "-day", fmtNum(r.fast_ma))}${fact(D.settings.slow + "-day", fmtNum(r.slow_ma))}
+      ${fact("Earnings", r.earnings ? (r.earnings_soon ? `<span class="tag t-warn">⚠ ${fmtDate(r.earnings)}</span>` : fmtDate(r.earnings)) : "–")}
+      ${h ? fact("First flagged", fmtDate(h.first_flagged)) : ""}
+    </div>
+    <div class="cols"><div>
+      <div class="chart-head">
+        <h3 style="margin:0">Before and after the cross</h3>
+        <div class="legend"><span><i style="background:var(--series-price)"></i>Price</span><span><i style="background:var(--series-1)"></i>${D.settings.fast}-day</span><span><i style="background:var(--series-2)"></i>${D.settings.slow}-day</span></div>
+        <div class="range">${[[65, "3M"], [130, "6M"], [260, "1Y"]].map(([n, l]) => `<button data-range="${n}" aria-pressed="${range === n}">${l}</button>`).join("")}</div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <button class="small-btn" id="showdata" style="margin-top:6px">Show data table</button>
+      <div id="datatable"></div>
+      ${isA ? `<p class="note">The dashed marker is a straight-line projection of the last ${D.settings.trend_days} days' trend, not a prediction.</p>` : ""}
+    </div><div>
+      <h3>Recent news</h3>
+      ${r.news && r.news.length ? `<ul class="news">${r.news.map(n => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.publisher || "")}${n.time ? " · " + esc(new Date(n.time).toLocaleDateString(undefined, {month: "short", day: "numeric"})) : ""}</div></li>`).join("")}</ul>` : '<p class="sub">No recent news from Yahoo Finance.</p>'}
+    </div></div></div>`;
+  drawChart(r);
+  $("#detail").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+const fact = (k, v) => `<div class="fact"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+function drawChart(r) {
+  const S = r.series; if (!S) { $("#chart").innerHTML = '<p class="sub">No price history.</p>'; return; }
+  const n = Math.min(range, S.d.length), off = S.d.length - n;
+  const d = S.d.slice(off), c = S.c.slice(off), f = S.f.slice(off), s = S.s.slice(off);
+  const W = 760, H = 300, m = {l: 8, r: 64, t: 14, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const vals = [...c, ...f, ...s].filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const x = i => m.l + (n === 1 ? 0 : i / (n - 1) * iw), y = v => m.t + (hi - v) / (hi - lo) * ih;
+  const path = arr => arr.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reduce((acc, p) => {
+    if (p == null) { acc.pen = false; return acc; } acc.s += (acc.pen ? "L" : "M") + p; acc.pen = true; return acc; }, {s: "", pen: false}).s;
+  const ticks = 4, grid = [];
+  for (let k = 0; k <= ticks; k++) { const v = lo + (hi - lo) * k / ticks; grid.push(`<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l + iw + 6}" y="${y(v) + 4}" font-size="11" fill="var(--text-secondary)">${v.toFixed(v < 10 ? 2 : 0)}</text>`); }
+  const xt = []; const step = Math.max(1, Math.floor(n / 5));
+  for (let i = 0; i < n; i += step) xt.push(`<text x="${x(i)}" y="${H - 8}" font-size="11" fill="var(--text-secondary)" text-anchor="${i === 0 ? "start" : "middle"}">${fmtDate(d[i])}</text>`);
+  let marker = "";
+  if (r.cross_date) {
+    const i = d.indexOf(r.cross_date);
+    if (i >= 0) marker = `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/><circle cx="${x(i)}" cy="${y(s[i])}" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="${x(i) - 6}" y="${m.t + 11}" font-size="11" fill="var(--text-primary)" text-anchor="end">Golden cross ${fmtDate(r.cross_date)}</text>`;
+  } else if (r.expected_cross_date && r.est_days_to_cross != null) {
+    const ex = Math.min(m.l + iw, x(n - 1) + Math.max(4, r.est_days_to_cross / (n - 1) * iw));
+    marker = `<line x1="${ex}" x2="${ex}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="2 4"/><text x="${ex - 6}" y="${m.t + 11}" font-size="11" fill="var(--text-primary)" text-anchor="end">Expected ~${fmtDate(r.expected_cross_date)}</text>`;
+  }
+  const lastLbl = (arr, color, label) => { const v = arr[n - 1]; return v == null ? "" : `<text x="${m.l + iw + 6}" y="${y(v) + 4}" font-size="11" font-weight="600" fill="var(--text-primary)"><tspan fill="${color}">■</tspan> ${label}</text>`; };
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.ticker)} price with ${D.settings.fast}- and ${D.settings.slow}-day moving averages">
+    ${grid.join("")}${xt.join("")}
+    <path d="${path(c)}" fill="none" stroke="var(--series-price)" stroke-width="1.5"/>
+    <path d="${path(s)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>
+    <path d="${path(f)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
+    ${marker}
+    <line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-width="1" visibility="hidden"/>
+    <rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>
+  </svg>`;
+  const svg = $("#chart svg"), tip = $("#tip"), xh = svg.querySelector("#xh");
+  svg.querySelector("#hit").addEventListener("mousemove", e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.max(0, Math.min(n - 1, Math.round((p.x - m.l) / iw * (n - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${fmtDate(d[i])}</b><br>Price ${fmtNum(c[i])}<br><span style="color:var(--series-1)">■</span> ${D.settings.fast}-day ${fmtNum(f[i])}<br><span style="color:var(--series-2)">■</span> ${D.settings.slow}-day ${fmtNum(s[i])}`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 10, e.pageX + 14) + "px"; tip.style.top = (e.pageY - 10) + "px";
+  });
+  svg.querySelector("#hit").addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+  $("#showdata").onclick = () => {
+    const el = $("#datatable");
+    if (el.innerHTML) { el.innerHTML = ""; $("#showdata").textContent = "Show data table"; return; }
+    $("#showdata").textContent = "Hide data table";
+    el.innerHTML = `<div class="data-table"><table><thead><tr><th>Date</th><th class="num">Price</th><th class="num">${D.settings.fast}-day</th><th class="num">${D.settings.slow}-day</th></tr></thead><tbody>${
+      d.map((_, i) => n - 1 - i).map(i => `<tr><td>${d[i]}</td><td class="num">${fmtNum(c[i])}</td><td class="num">${fmtNum(f[i])}</td><td class="num">${fmtNum(s[i])}</td></tr>`).join("")}</tbody></table></div>`;
+  };
+}
+
+function init() {
+  $("#updated").textContent = `Updated ${D.generated} · prices as of ${fmtDate(D.data_date)} · ${D.stats.scanned.toLocaleString()} tickers scanned · ${D.settings.fast}-day vs ${D.settings.slow}-day SMA`;
+  $("#warnings").innerHTML = (D.warnings || []).map(w => `<div class="warn-box">⚠ ${esc(w)}</div>`).join("");
+  const idxs = new Set(), secs = new Set();
+  D.rows.forEach(r => { (r.indexes || "").split(", ").forEach(i => i && idxs.add(i)); r.sector && secs.add(r.sector); });
+  $("#idx").innerHTML += [...idxs].sort().map(i => `<option>${esc(i)}</option>`).join("");
+  $("#sector").innerHTML += [...secs].sort().map(i => `<option>${esc(i)}</option>`).join("");
+  renderTiles(); renderTable();
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    tab = b.dataset.tab; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b)); renderTable();
+  });
+  ["#q", "#idx", "#sector", "#minp", "#minv", "#earn"].forEach(s => $(s).addEventListener("input", renderTable));
+  $("#tbl thead").addEventListener("click", e => {
+    const th = e.target.closest("th"); if (!th) return;
+    const k = th.dataset.k, cur = sort[tab];
+    sort[tab] = {k, dir: cur && cur.k === k ? -cur.dir : (["ticker", "name", "indexes", "sector"].includes(k) ? 1 : -1)};
+    renderTable();
+  });
+  $("#tbl tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-t]"); if (tr) renderDetail(tr.dataset.t); });
+  $("#detail").addEventListener("click", e => {
+    const b = e.target.closest("[data-range]"); if (!b) return;
+    range = +b.dataset.range; renderDetail(selected);
+  });
+  const first = sorted(filtered())[0]; if (first) renderDetail(first.ticker);
+}
+
+fetch("data.json?" + Date.now()).then(r => r.json()).then(j => { D = j; init(); })
+  .catch(e => { console.error(e); $("#updated").textContent = "Couldn't load the data. The first scan after setup creates it."; });
+</script>
+</body>
+</html>

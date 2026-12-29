@@ -30,7 +30,7 @@ def _split(df: pd.DataFrame, tickers: list[str]) -> dict[str, pd.DataFrame]:
 
 def _download(tickers: list[str]) -> dict[str, pd.DataFrame]:
     df = yf.download(
-        tickers, period="1y", interval="1d", group_by="ticker",
+        tickers, period="2y", interval="1d", group_by="ticker",
         auto_adjust=False, threads=True, progress=False,  # split-adjusted only, like FinViz and most charts
     )
     return _split(df, tickers)

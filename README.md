@@ -65,3 +65,14 @@ pip install -r requirements.txt
 DRY_RUN=1 FORCE=1 python -m scanner.main   # writes out/report.html and out/golden_crosses.csv
 python -m pytest
 ```
+
+## Online dashboard
+
+Every scan also writes `docs/data.json`, and the workflow publishes `docs/` to GitHub Pages at
+`https://<your-username>.github.io/golden-cross-scanner/`. It shows the approaching and recently-crossed
+lists with filters and search; per stock, a price chart with the 50/200-day lines before and after the
+cross, the expected cross date, performance since the cross, recent news and the next earnings date
+(flagged when within two weeks); a tracker of every stock ever flagged (`data/history.json`); and how often
+"approaching" turned into a cross over the past year.
+
+One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**.

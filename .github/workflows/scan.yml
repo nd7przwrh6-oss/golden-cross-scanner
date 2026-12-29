@@ -18,7 +18,9 @@ on:
         default: false
 
 permissions:
-  contents: write   # to save the refreshed ticker lists in data/universe.json
+  contents: write   # to save the ticker lists, tracker history and dashboard data
+  pages: write      # to publish the dashboard on GitHub Pages
+  id-token: write
 
 concurrency:
   group: golden-cross-scan
@@ -28,6 +30,9 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,6 +48,7 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python -m scanner.main
       - name: Save report
         if: always()
@@ -51,10 +57,20 @@ jobs:
           name: report
           path: out/
           if-no-files-found: ignore
-      - name: Save refreshed ticker lists
+      - name: Save ticker lists, tracker and dashboard data
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
-          git add data/universe.json
-          git diff --cached --quiet || (git commit -m "Refresh index ticker lists" && git push) || true
+          git add data/universe.json data/history.json data/extras.json docs/data.json
+          git diff --cached --quiet || (git commit -m "Update dashboard data" && git pull --rebase && git push) || true
+      - name: Package dashboard
+        if: success()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publish dashboard
+        if: success()
+        continue-on-error: true   # GitHub Pages must be switched on once in Settings > Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
