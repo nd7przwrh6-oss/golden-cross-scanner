@@ -65,6 +65,10 @@
 "earnings": "2027-02-03",
 "sector": "Real Estate"
 },
+"BN.TO": {
+"earnings": "2027-02-11",
+"sector": "Financial Services"
+},
 "BRX": {
 "earnings": "2027-02-03",
 "sector": "Real Estate"
@@ -167,6 +171,10 @@
 "earnings": "2027-02-09",
 "sector": "Consumer Cyclical"
 },
+"GSL": {
+"earnings": "2027-03-04",
+"sector": "Industrials"
+},
 "H.TO": {
 "earnings": "2027-02-12",
 "sector": "Utilities"
@@ -233,6 +241,10 @@
 "MIRM": {
 "earnings": "2027-02-24",
 "sector": "Healthcare"
+},
+"NCLH": {
+"earnings": "2027-03-01",
+"sector": "Consumer Cyclical"
 },
 "NGG": {
 "earnings": "2027-05-13",
@@ -310,6 +322,10 @@
 "earnings": "2027-03-11",
 "sector": "Financial Services"
 },
+"RXST": {
+"earnings": "2027-02-24",
+"sector": "Healthcare"
+},
 "SHAK": {
 "earnings": "2027-02-25",
 "sector": "Consumer Cyclical"
@@ -376,6 +392,10 @@
 "UDR": {
 "earnings": "2027-02-10",
 "sector": "Real Estate"
+},
+"VANI": {
+"earnings": "2027-03-25",
+"sector": "Healthcare"
 },
 "VLRS": {
 "earnings": "2027-02-23",
