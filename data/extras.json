@@ -77,6 +77,9 @@
 "earnings": "2027-01-06",
 "sector": "Consumer Defensive"
 },
+"CAMP": {
+"sector": "Healthcare"
+},
 "CARG": {
 "earnings": "2027-02-18",
 "sector": "Communication Services"
@@ -261,6 +264,10 @@
 "earnings": "2027-02-25",
 "sector": "Utilities"
 },
+"NYT": {
+"earnings": "2027-02-03",
+"sector": "Communication Services"
+},
 "OKYO": {
 "sector": "Healthcare"
 },
@@ -291,6 +298,10 @@
 "earnings": "2027-02-23",
 "sector": "Consumer Cyclical"
 },
+"PPLI": {
+"earnings": "2027-02-01",
+"sector": "Communication Services"
+},
 "PRAX": {
 "earnings": "2027-02-18",
 "sector": "Healthcare"
@@ -298,6 +309,10 @@
 "PRMB": {
 "earnings": "2027-02-25",
 "sector": "Consumer Defensive"
+},
+"PSTL": {
+"earnings": "2027-02-23",
+"sector": "Real Estate"
 },
 "RCI": {
 "earnings": "2027-01-28",
@@ -329,6 +344,10 @@
 "SHAK": {
 "earnings": "2027-02-25",
 "sector": "Consumer Cyclical"
+},
+"SHIP": {
+"earnings": "2027-02-16",
+"sector": "Industrials"
 },
 "SITE": {
 "earnings": "2027-02-10",
